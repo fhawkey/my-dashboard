@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A Level revision</title>
-<meta name="claude:search" content="A revision and homework tracker for A Level Maths (Edexcel), Physics (AQA) and Geography (Edexcel). Log revision sessions and past paper scores, see a weekly hours chart by subject, tick off homework by due date, and rate confidence on every spec topic. Works like a student planner or study log, with an importer for homework lists pasted from a school homework app or a calendar file.">
+<meta name="claude:search" content="A revision and homework tracker for A Level Maths (Edexcel), Physics (AQA) and Geography (Edexcel). Log revision sessions and past paper scores, see a weekly hours chart by subject, tick off homework by due date, count down to each exam paper, and rate confidence on every spec topic. Works like a student planner or study log, with an importer for homework lists pasted from a school homework app or a calendar file.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -97,8 +97,33 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .banner{background:color-mix(in srgb,var(--amb) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--amb) 45%,transparent);border-radius:8px;padding:10px 14px;font-size:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .status{font-size:13px;color:var(--mut)}
 details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'+';display:inline-grid;place-items:center;width:22px;height:22px;border:1px solid var(--line);border-radius:50%;margin-right:10px;font:600 15px/1 Inter,sans-serif;flex:none}
+details[open]>summary::before{content:'−'}
 .empty{color:var(--mut);font-size:14px;padding:12px 0}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.week{height:180px;gap:4px}.daylab{gap:4px}}
+.papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 32px}
+.subj{max-width:1240px}
+.exams{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 14px;border-left:6px solid var(--c);background:var(--card);border-radius:6px}
+.ex .d{grid-row:span 2;text-align:center;min-width:3em;font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-size:28px;line-height:1}
+.ex .d small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:13px;color:var(--mut);margin-top:3px;white-space:nowrap}
+.ex .d.none{font-size:16px;color:var(--mut)}
+.ex .p{font-weight:600}
+.ex .s{font-size:13px;color:var(--mut)}
+.ex .s b{color:var(--ink);font-weight:600;white-space:nowrap}
+.ex .ed{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.ex .ed select{width:auto;min-width:5.5em;flex:none}
+.ex.past{opacity:.5}
+.ex.next{box-shadow:inset 0 0 0 2px var(--c)}
+details.more{border-top:1px solid var(--line)}
+details.more:last-child{border-bottom:1px solid var(--line)}
+details.more>summary{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-size:19px;min-height:60px;letter-spacing:-.01em}
+details.more>div{padding:4px 0 24px}
+details.add>summary{color:var(--ink);font-size:15px}
+.secthead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.secthead h2{margin:0}
+.secthead .seg{margin:0}
 @media(prefers-reduced-motion:no-preference){.day i{transition:height .4s ease}}
 </style>
 </head>
@@ -113,16 +138,16 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
   <div class="kpis">
     <div class="kpi"><div class="big" id="kWeek">0h</div><small id="kWeekSub">this week</small></div>
     <div class="kpi"><div class="big" id="kHw">0</div><small>homework to do</small></div>
-    <div class="kpi"><div class="big" id="kExam">–</div><small id="kExamSub">set your first exam date below</small></div>
+    <div class="kpi"><div class="big" id="kExam">–</div><small id="kExamSub">add exam dates below</small></div>
   </div>
 </div></header>
 
 <main>
-<section class="band" style="padding-top:8px"><div class="wrap">
-  <div id="sampleBanner" class="banner" hidden><span>These are example entries to show how it works. They disappear as soon as you add your own.</span><button class="ghost x" id="clearSample" type="button">Clear examples</button></div>
+<section class="band" style="padding-top:8px;padding-bottom:0"><div class="wrap">
+  <div id="sampleBanner" class="banner" hidden><span>Example entries. They disappear when you add your own.</span><button class="ghost x" id="clearSample" type="button">Clear examples</button></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap grid">
+<section class="band"><div class="wrap grid">
   <div>
     <h2 id="weekTitle">This week</h2>
     <div class="panel">
@@ -130,82 +155,79 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
       <div class="daylab" id="daylab"></div>
       <div class="legend" id="legend"></div>
     </div>
-    <h3 style="margin:24px 0 10px">Log a revision session</h3>
-    <form id="fSess" class="panel">
+    <form id="fSess" style="margin-top:16px">
       <label>Subject<select id="sSubj"></select></label>
       <label class="w2">Topic<select id="sTopic"></select></label>
-      <label>Minutes<input id="sMins" type="number" min="5" max="600" step="5" value="45" required></label>
-      <label>Date<input id="sDate" type="date" required></label>
-      <label>Type<select id="sKind"><option>Notes</option><option>Flashcards</option><option>Practice questions</option><option>Past paper</option><option>Required practical</option><option>Essay plan</option><option>Video / lesson</option></select></label>
-      <label>Marks (optional)<input id="sScore" inputmode="numeric" placeholder="e.g. 62/100"></label>
+      <label style="flex:0 1 100px">Minutes<input id="sMins" type="number" min="5" max="600" step="5" value="45" required></label>
       <button type="submit">Log session</button>
+      <details class="add" style="flex-basis:100%"><summary>Date, type and marks</summary>
+        <div class="row">
+          <label>Date<input id="sDate" type="date" required></label>
+          <label>Type<select id="sKind"><option>Notes</option><option>Flashcards</option><option>Practice questions</option><option>Past paper</option><option>Required practical</option><option>Essay plan</option><option>Video / lesson</option></select></label>
+          <label>Marks, for past papers<input id="sScore" inputmode="numeric" placeholder="e.g. 62/100"></label>
+        </div>
+      </details>
     </form>
   </div>
   <aside>
-    <h2>Homework</h2>
+    <div class="secthead"><h2>Homework</h2>
     <div class="seg" role="group" aria-label="Show">
       <button type="button" data-f="todo" aria-pressed="true">To do</button>
       <button type="button" data-f="done" aria-pressed="false">Done</button>
-      <button type="button" data-f="all" aria-pressed="false">All</button>
-    </div>
+    </div></div>
     <ul class="hw" id="hwList"></ul>
-    <form id="fHw" style="margin-top:14px">
-      <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration by parts worksheet"></label>
+    <details class="add" id="hwAdd"><summary>Add homework</summary>
+    <form id="fHw">
+      <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration worksheet"></label>
       <label>Subject<select id="hSubj"></select></label>
       <label>Due<input id="hDue" type="date" required></label>
       <button type="submit">Add</button>
     </form>
-    <p class="note">Set in Satchel One? Use the import at the bottom of the page.</p>
+    </details>
   </aside>
 </div></section>
 
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="secthead"><h2 id="exTitle">Exams, summer 2028</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
+  <ol class="exams" id="exList"></ol>
+  <p class="note" id="exNote"></p>
+</div></section>
+
 <section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
-  <h2>Topic confidence</h2>
-  <p class="note" style="margin:-4px 0 18px">Tap a topic to rate it: red, amber, green, then back to not started. Topics come from the current specs: Edexcel 9MA0, AQA 7408 and Edexcel 9GE0.</p>
-  <div class="subjects" id="subjects"></div>
+  <div class="secthead"><h2>Topics</h2><div class="seg" role="group" aria-label="Subject" id="tTabs"></div></div>
+  <div id="subjects"></div>
+  <p class="note">Tap a topic to rate it red, amber or green. Tap again to cycle back to not started.</p>
 </div></section>
 
-<section class="band"><div class="wrap cols">
-  <div>
-    <h2>Recent sessions</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
-  </div>
-  <div>
-    <h2>Past paper scores</h2>
-    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th class="n">Score</th><th class="n">%</th></tr></thead><tbody id="ppRows"></tbody></table></div>
-    <p class="note">Add marks such as 62/100 when you log a past paper session. A* is often around 80% overall in Maths and Physics, but grade boundaries change every year. Check the board's published boundaries.</p>
-  </div>
-</div></section>
-
-<section class="band" style="border-top:1px solid var(--line)"><div class="wrap cols">
-  <div>
-    <h2>Import from Satchel One</h2>
-    <p class="note" style="margin-top:0">Satchel One has no public link for other apps, so this page can't sign in to it for you. Two ways to bring your homework across:</p>
-    <ol class="note" style="padding-left:18px">
-      <li>Open your homework list in Satchel One, select the tasks, copy, and paste them below. Each line becomes one task. Subjects and dates such as "Due Fri 18 Dec" or 18/12/2026 are recognised.</li>
-      <li>If you have a calendar (.ics) export of your homework, choose the file.</li>
-    </ol>
+<section class="band"><div class="wrap">
+  <details class="more"><summary>History and past paper scores</summary><div class="cols">
+    <div>
+      <h3 style="margin-bottom:8px">Recent sessions</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px">Past paper scores</h3>
+      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th class="n">Score</th><th class="n">%</th></tr></thead><tbody id="ppRows"></tbody></table></div>
+      <p class="note">Grade boundaries change every year. Compare with the board's published boundaries.</p>
+    </div>
+  </div></details>
+  <details class="more"><summary>Import homework from Satchel One</summary><div>
+    <p class="note" style="margin-top:0">Satchel One can't be linked directly. Copy your homework list there and paste it below, one task per line, or choose a calendar (.ics) file.</p>
     <textarea id="impText" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;Geography – Coastal case study notes – due tomorrow"></textarea>
     <div class="row" style="margin-top:10px">
       <button type="button" id="impParse">Preview</button>
       <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>
     </div>
     <div id="impPrev"></div>
-  </div>
-  <div>
-    <h2>Settings</h2>
-    <form id="fSet">
-      <label>First exam date<input type="date" id="setExam"></label>
-      <label>Weekly target (hours)<input type="number" id="setTarget" min="1" max="80" step="1"></label>
-    </form>
-    <p class="note">Summer 2027 exams usually run from mid-May to late June. Use the dates on your school's timetable.</p>
-    <details style="margin-top:16px"><summary>Backup and restore</summary>
-      <p class="note">Copy everything as text to keep a backup, or paste a backup back in.</p>
-      <div class="row"><button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore from box</button></div>
-      <textarea id="bkText" style="margin-top:10px" placeholder="Paste a backup here"></textarea>
-    </details>
-    <p class="status" id="status" style="margin-top:16px">Saved in this browser.</p>
-  </div>
+  </div></details>
+  <details class="more"><summary>Settings and backup</summary><div>
+    <div class="row">
+      <label style="flex:0 1 220px">Weekly target (hours)<input type="number" id="setTarget" min="1" max="80" step="1"></label>
+      <button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore from box</button>
+    </div>
+    <textarea id="bkText" style="margin-top:10px" placeholder="Paste a backup here to restore it"></textarea>
+  </div></details>
+  <p class="status" id="status" style="margin-top:16px">Saved in this browser.</p>
 </div></section>
 </main>
 
@@ -234,6 +256,18 @@ const CHOICES={
   'ge-Global development and connections':['Health, human rights and intervention','Migration, identity and sovereignty']
 };
 const KEYS=Object.keys(SUBJ);
+const EXAMS=[
+  {id:'ma-1',k:'ma',p:'Paper 1: Pure Mathematics 1',len:'2h'},
+  {id:'ma-2',k:'ma',p:'Paper 2: Pure Mathematics 2',len:'2h'},
+  {id:'ma-3',k:'ma',p:'Paper 3: Statistics and Mechanics',len:'2h'},
+  {id:'ph-1',k:'ph',p:'Paper 1',len:'2h'},
+  {id:'ph-2',k:'ph',p:'Paper 2',len:'2h'},
+  {id:'ph-3',k:'ph',p:'Paper 3 (3A and 3B)',len:'2h'},
+  {id:'ge-1',k:'ge',p:'Paper 1',len:'2h 15m'},
+  {id:'ge-2',k:'ge',p:'Paper 2',len:'2h 15m'},
+  {id:'ge-3',k:'ge',p:'Paper 3: Synoptic',len:'2h 15m'}];
+const normP=o=>{const p=Object.assign({exam:'',target:12,choice:{},exams:{}},o||{});p.choice={...(p.choice||{})};p.exams={...(p.exams||{})};return p};
+let tSubj='ma',exEdit=null;
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 for(const k of KEYS)for(const p of SUBJ[k].papers)p.ids=p.t.map(t=>k+'-'+slug(t));
 const topicName=id=>{for(const k of KEYS)for(const p of SUBJ[k].papers){const i=p.ids.indexOf(id);if(i>=0)return p.t[i]}return id||''};
@@ -251,9 +285,9 @@ const hrs=m=>{const h=m/60;return (h<10?Math.round(h*10)/10:Math.round(h))+'h'};
 
 /* ---------- state ---------- */
 const LS='alevel-revision-v1';
-let S={hw:[],sess:[],conf:{},prefs:{exam:'',target:12,choice:{}}};
+let S={hw:[],sess:[],conf:{},prefs:normP()};
 let filter='todo';
-try{const raw=localStorage.getItem(LS);if(raw){const o=JSON.parse(raw);S={hw:o.hw||[],sess:o.sess||[],conf:o.conf||{},prefs:Object.assign({exam:'',target:12,choice:{}},o.prefs||{})}}}catch(e){}
+try{const raw=localStorage.getItem(LS);if(raw){const o=JSON.parse(raw);S={hw:o.hw||[],sess:o.sess||[],conf:o.conf||{},prefs:normP(o.prefs)}}}catch(e){}
 const saveLocal=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 
 function sampleData(){
@@ -305,7 +339,7 @@ async function connect(){
       const hw=[],sess=[];let conf=S.conf,prefs=S.prefs;
       for(const d of snap.docs){const v=d.data();if(!v)continue;
         if(d.id.startsWith('h-'))hw.push({...v});else if(d.id.startsWith('s-'))sess.push({...v});
-        else if(d.id==='conf')conf={...(v.map||{})};else if(d.id==='prefs')prefs=Object.assign({exam:'',target:12,choice:{}},v)}
+        else if(d.id==='conf')conf={...(v.map||{})};else if(d.id==='prefs')prefs=normP(v)}
       if(!snap.empty)S={hw,sess,conf,prefs};
     }
     dbOk=true;$('status').textContent='Saved to your account. Open this page on any device to see the same data.';
@@ -348,13 +382,30 @@ function renderHw(){
 
 function renderTopics(){
   const last={};for(const s of SESS())if(!last[s.topic]||s.date>last[s.topic])last[s.topic]=s.date;
-  $('subjects').innerHTML=KEYS.map(k=>{const S1=SUBJ[k],ids=S1.papers.flatMap(p=>p.ids);
-    const c=[0,0,0,0];ids.forEach(id=>c[S.conf[id]||0]++);const n=ids.length;
-    return `<div class="subj" style="--c:var(--${k})"><header><h3>${S1.name}</h3><span>${S1.board}</span></header>
-      <div class="meter" aria-label="${c[3]} of ${n} green">${[3,2,1].map(r=>`<i style="width:${c[r]/n*100}%;background:var(--${['','red','amb','grn'][r]})"></i>`).join('')}</div>
-      <div class="mstat"><span>${c[3]} green · ${c[2]} amber · ${c[1]} red</span><span>${c[0]} not started</span></div>
-      ${S1.papers.map(p=>`<div class="paper"><h4>${esc(p.p)} <small>${esc(p.d)}</small></h4>${p.t.map((t,i)=>{const id=p.ids[i],ck=k+'-'+t,r=S.conf[id]||0,l=last[id];
-        return `${CHOICES[ck]?`<div class="opt">Option<select data-choice="${esc(ck)}" aria-label="${esc(t)} option"><option value="">Choose…</option>${CHOICES[ck].map(o=>`<option ${S.prefs.choice?.[ck]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`:''}<button type="button" class="topic r${r}" data-topic="${id}"><span class="dot"></span>${esc(label(k,t))}${l?`<em>${dayDiff(l)===0?'today':-dayDiff(l)+'d ago'}</em>`:''}</button>`}).join('')}</div>`).join('')}</div>`}).join('');
+  $('tTabs').innerHTML=KEYS.map(k=>`<button type="button" data-t="${k}" aria-pressed="${k===tSubj}">${SUBJ[k].name}</button>`).join('');
+  const k=tSubj,S1=SUBJ[k],ids=S1.papers.flatMap(p=>p.ids);
+  const c=[0,0,0,0];ids.forEach(id=>c[S.conf[id]||0]++);const n=ids.length;
+  $('subjects').innerHTML=`<div class="subj" style="--c:var(--${k})"><header><h3>${S1.name} <span style="font-weight:400;font-family:Inter,sans-serif;font-size:13px;color:var(--mut)">${S1.board}</span></h3><span>${c[3]} of ${n} green</span></header>
+      <div class="meter" aria-hidden="true">${[3,2,1].map(r=>`<i style="width:${c[r]/n*100}%;background:var(--${['','red','amb','grn'][r]})"></i>`).join('')}</div>
+      <div class="papers">${S1.papers.map(p=>`<div class="paper"><h4>${esc(p.p)} <small>${esc(p.d)}</small></h4>${p.t.map((t,i)=>{const id=p.ids[i],ck=k+'-'+t,r=S.conf[id]||0,l=last[id];
+        return `${CHOICES[ck]?`<div class="opt">Option<select data-choice="${esc(ck)}" aria-label="${esc(t)} option"><option value="">Choose…</option>${CHOICES[ck].map(o=>`<option ${S.prefs.choice?.[ck]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`:''}<button type="button" class="topic r${r}" data-topic="${id}"><span class="dot"></span>${esc(label(k,t))}${l?`<em>${dayDiff(l)===0?'today':-dayDiff(l)+'d ago'}</em>`:''}</button>`}).join('')}</div>`).join('')}</div></div>`;
+}
+
+function examList(){return EXAMS.map(e=>({...e,...(S.prefs.exams[e.id]||{})})).sort((a,b)=>(a.d||'9999').localeCompare(b.d||'9999')||(a.s==='PM')-(b.s==='PM'))}
+function renderExams(){
+  const L=examList(),set=L.filter(e=>e.d).length,editing=exEdit??set===0;
+  const nx=L.find(e=>e.d&&dayDiff(e.d)>=0);
+  $('exEdit').textContent=editing?'Done':'Edit dates';$('exEdit').hidden=set===0&&exEdit===null;
+  $('exList').innerHTML=L.map(e=>{const n=e.d?dayDiff(e.d):null,dt=e.d?parseISO(e.d):null;
+    return `<li class="ex ${n!==null&&n<0?'past':''} ${nx&&nx.id===e.id?'next':''}" style="--c:var(--${e.k})">
+      <div class="d ${e.d?'':'none'}">${e.d?dt.getDate()+`<small>${dt.toLocaleDateString('en-GB',{weekday:'short'})+' '+dt.toLocaleDateString('en-GB',{month:'short'})}</small>`:'Date?'}</div>
+      <div class="p">${SUBJ[e.k].name} ${esc(e.p)}</div>
+      <div class="s">${e.s?e.s+' · ':''}${e.len}${n===null?'':n<0?' · done':n===0?' · <b>today</b>':` · <b>${n} day${n===1?'':'s'}</b>`}</div>
+      ${editing?`<div class="ed"><input type="date" data-exd="${e.id}" value="${esc(e.d||'')}" min="2027-09-01" max="2028-07-31" aria-label="${SUBJ[e.k].name} ${esc(e.p)} date"><select data-exs="${e.id}" aria-label="Session"><option value="">AM/PM</option><option ${e.s==='AM'?'selected':''}>AM</option><option ${e.s==='PM'?'selected':''}>PM</option></select></div>`:''}</li>`}).join('');
+  $('exNote').textContent=set<9?`${9-set} of 9 papers still need a date. The June 2028 timetable comes from JCQ and the exam boards; copy the dates from your school's exam timetable.`:'';
+  if(nx){const n=dayDiff(nx.d);$('kExam').textContent=n+' day'+(n===1?'':'s');$('kExamSub').textContent=`to ${SUBJ[nx.k].name} ${nx.p.split(':')[0]}`}
+  else if(set&&L.every(e=>!e.d||dayDiff(e.d)<0)){$('kExam').textContent='Done';$('kExamSub').textContent='all exams finished'}
+  else{$('kExam').textContent='–';$('kExamSub').textContent='add exam dates below'}
 }
 
 function renderTables(){
@@ -366,13 +417,10 @@ function renderTables(){
 
 function renderTop(){
   $('today').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · Maths, Physics, Geography';
-  if(S.prefs.exam){const n=dayDiff(S.prefs.exam);$('kExam').textContent=n>=0?n+' days':'Done';$('kExamSub').textContent='to first exam, '+fmtDay(S.prefs.exam)}
-  else{$('kExam').textContent='–';$('kExamSub').textContent='set your first exam date below'}
-  if(document.activeElement!==$('setExam'))$('setExam').value=S.prefs.exam||'';
   if(document.activeElement!==$('setTarget'))$('setTarget').value=S.prefs.target||12;
   $('sampleBanner').hidden=!showSample();
 }
-function render(){renderTop();renderWeek();renderHw();renderTopics();renderTables();topicOpts()}
+function render(){renderTop();renderWeek();renderHw();renderExams();renderTopics();renderTables();topicOpts()}
 
 /* ---------- actions ---------- */
 const dropSample=()=>{SAMPLE=null};
@@ -391,13 +439,17 @@ $('sessRows').addEventListener('click',e=>{if(!e.target.closest('[data-sdel]'))r
 $('subjects').addEventListener('click',e=>{const b=e.target.closest('[data-topic]');if(!b)return;const id=b.dataset.topic;S.conf[id]=((S.conf[id]||0)+1)%4;if(!S.conf[id])delete S.conf[id];putConf();
   const r=S.conf[id]||0;renderTopics();document.querySelector(`[data-topic="${id}"]`)?.focus()});
 $('subjects').addEventListener('change',e=>{const s=e.target.closest('[data-choice]');if(!s)return;S.prefs.choice={...(S.prefs.choice||{}),[s.dataset.choice]:s.value};putPrefs();render()});
-$('setExam').addEventListener('change',e=>{S.prefs.exam=e.target.value;putPrefs();renderTop()});
+$('tTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tSubj=b.dataset.t;renderTopics()});
+$('exEdit').addEventListener('click',()=>{const set=examList().filter(e=>e.d).length;exEdit=!(exEdit??set===0);renderExams()});
+$('exList').addEventListener('change',e=>{const id=e.target.dataset.exd||e.target.dataset.exs;if(!id)return;if(exEdit===null)exEdit=true;
+  const cur={...(S.prefs.exams[id]||{})};if(e.target.dataset.exd)cur.d=e.target.value;else cur.s=e.target.value;
+  S.prefs.exams={...S.prefs.exams,[id]:cur};putPrefs();renderExams();document.querySelector(`[data-${e.target.dataset.exd?'exd':'exs'}="${id}"]`)?.focus()});
 $('setTarget').addEventListener('change',e=>{S.prefs.target=Math.max(1,+e.target.value||12);putPrefs();renderWeek()});
 $('clearSample').addEventListener('click',()=>{SAMPLE={hw:[],sess:[]};render()});
 $('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(S);$('bkText').value=t;try{await navigator.clipboard.writeText(t);$('status').textContent='Backup copied.'}catch(e){$('bkText').select();$('status').textContent='Backup is in the box; copy it from there.'}});
 $('bkLoad').addEventListener('click',()=>{try{const o=JSON.parse($('bkText').value);if(!Array.isArray(o.hw)||!Array.isArray(o.sess))throw 0;
   S.hw.forEach(h=>put('h-'+h.id,null));S.sess.forEach(s=>put('s-'+s.id,null));
-  S={hw:o.hw,sess:o.sess,conf:o.conf||{},prefs:Object.assign({exam:'',target:12,choice:{}},o.prefs||{})};
+  S={hw:o.hw,sess:o.sess,conf:o.conf||{},prefs:normP(o.prefs)};
   S.hw.forEach(h=>put('h-'+h.id,h));S.sess.forEach(s=>put('s-'+s.id,s));put('conf',{map:S.conf});putPrefs();render();$('status').textContent='Backup restored.'}catch(e){$('status').textContent='That doesn’t look like a backup from this page.'}});
 
 /* ---------- Satchel One import ---------- */
