@@ -16,6 +16,7 @@
   <div>
     <h1>A Level revision</h1>
     <p id="today">Maths · Physics · Geography</p>
+    <button type="button" class="syncpill" id="syncPill" data-go="prefs" hidden><i aria-hidden="true"></i><span></span></button>
   </div>
   <div class="kpis">
     <div class="kpi kring" id="kRing" role="img" aria-label="Hours revised in the last 7 days"><span id="kRingSvg"></span><div><div class="big" id="kWeek" data-count="kWeek">0h</div><small id="kWeekSub">last 7 days</small></div></div>
@@ -187,6 +188,8 @@
     </div>
     <p class="note">Exam dates are set in Exams. Your Physics and Geography options are set on each topic in Subjects.</p>
   </div>
+  <h2 style="margin-top:28px">Sync across devices</h2>
+  <div class="panel" id="cloudBox"></div>
   <h2 style="margin-top:28px">Backup</h2>
   <div class="panel">
     <p class="note" style="margin-top:0">Copy everything as text to keep a backup, or paste one back to restore it.</p>

@@ -293,3 +293,13 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--ma)
 @keyframes growY{from{transform:scaleY(0)}}
 @keyframes pop{50%{transform:scale(1.25)}}
 @keyframes rowOut{to{opacity:0;transform:translateX(14px)}}
+
+/* ===== sync status label ===== */
+.syncpill{display:inline-flex;align-items:center;gap:7px;min-height:28px;margin-top:10px;padding:0 12px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--mut);font-size:13px;font-weight:500}
+.syncpill:hover{color:var(--ink);filter:none}
+.syncpill i{width:8px;height:8px;border-radius:50%;background:var(--grn)}
+.syncpill[data-state=syncing] i,.syncpill[data-state=loading] i{background:var(--ma)}
+.syncpill[data-state=offline] i{background:var(--mut)}
+.syncpill[data-state=error] i{background:var(--red)}
+@media(prefers-reduced-motion:no-preference){.syncpill[data-state=syncing] i{animation:blink 1s ease-in-out infinite}}
+@keyframes blink{50%{opacity:.3}}

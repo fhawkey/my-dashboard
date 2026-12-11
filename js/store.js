@@ -10,7 +10,10 @@ const fromObj = o => ({hw:o.hw || [], sess:o.sess || [], conf:o.conf || {}, know
 export const S = fromObj({});
 export function replaceS(o) { const n = fromObj(o); for (const k of Object.keys(n)) S[k] = n[k]; }
 try { const raw = localStorage.getItem(LS); if (raw) replaceS(JSON.parse(raw)); } catch (e) {}
-export const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
+/* other modules (cloud sync) can ask to hear about every save */
+const saveHooks = [];
+export const onSave = f => saveHooks.push(f);
+export const saveLocal = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} saveHooks.forEach(f => f()); };
 
 /* other modules ask for a full redraw through refresh() */
 const listeners = [];
