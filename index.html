@@ -8,14 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday: a student's working planner, calm and dense
+/* VOICE everyday: a student's working planner, calm, tabbed, one view at a time
    IDEA an exam-board planner: three coloured subject tabs like ring-binder dividers
    PICTURE this week's revision drawn as stacked daily bars in subject colours, next to the homework due list
-   COLOUR white / near-black ground, ink; maths ultramarine, physics vermilion, geography green (earth)
+   COLOUR deep study-blue ground with lighter blue panels; maths sky, physics coral, geography green; white pill buttons
    TYPE Archivo wide 800 for titles and figures + Inter
-   LAYOUT laptop: header with countdown, then week chart + log (2/3) beside homework (1/3), topics in 3 columns; phone: single column */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111214);--ink:light-dark(#15161a,#ecedf0);--mut:light-dark(#62656e,#a0a3ab);--line:light-dark(#e2e3e7,#2b2d33);--card:light-dark(#f6f6f8,#1a1b1f);--ma:light-dark(#2f4fe0,#7f95ff);--ph:light-dark(#e0472b,#ff7a5f);--ge:light-dark(#13875a,#3fca8c);--red:light-dark(#d33a2c,#ff6b5c);--amb:light-dark(#d99100,#f2b441);--grn:light-dark(#1f9d55,#46cf7f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   LAYOUT header + pill tab bar; Overview tab: week chart + log (2/3) beside due-soon (1/3); other areas each in their own tab */
+:root{color-scheme:dark;--bg:#13295a;--deep:#0d1f47;--card:#1a3468;--card2:#21407c;--ink:#f2f6ff;--mut:#aebfe3;--line:#2e4c88;--ma:#5cc8ff;--ph:#ff8d6e;--ge:#63e0a0;--red:#ff6f6f;--amb:#ffc857;--grn:#5ee29a;--acc:#ffffff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
@@ -35,11 +34,11 @@ h3{font-size:17px}
 .kpi small{display:block;color:var(--mut);font-size:14px}
 .grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:230px;align-items:end;border-bottom:2px solid var(--ink);position:relative}
 .day{display:flex;flex-direction:column-reverse;height:100%;justify-content:flex-start;position:relative}
 .day i{display:block;width:100%;background:var(--c);border-top:2px solid var(--card)}
-.day i:last-child{border-radius:4px 4px 0 0}
+.day i:last-child{border-radius:8px 8px 0 0}
 .day b{position:absolute;left:0;right:0;text-align:center;font-size:13px;font-weight:600;transform:translateY(-100%);padding-bottom:2px;white-space:nowrap}
 .daylab{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;font-size:13px;color:var(--mut);text-align:center;margin-top:6px}
 .daylab .today{color:var(--ink);font-weight:600}
@@ -50,10 +49,11 @@ form,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);flex:1 1 130px}
 label.w2{flex:2 1 220px}
 input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input,select,textarea{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-height:44px;width:100%}
 textarea{min-height:120px;resize:vertical}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid color-mix(in srgb,var(--ma) 55%,transparent);outline-offset:1px}
-button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--ma);outline-offset:1px}
+button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--acc);background:var(--acc);color:#0d1f47;font-weight:600;cursor:pointer}
+button:hover{filter:brightness(.93)}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button.ghost:hover{border-color:var(--ink)}
 button.x{min-height:36px;padding:0 10px;font-size:14px}
@@ -105,7 +105,7 @@ details[open]>summary::before{content:'−'}
 .papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 32px}
 .subj{max-width:1240px}
 .exams{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 14px;border-left:6px solid var(--c);background:var(--card);border-radius:6px}
+.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 14px;border-left:6px solid var(--c);background:var(--card);border-radius:14px}
 .ex .d{grid-row:span 2;text-align:center;min-width:3em;font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-size:28px;line-height:1}
 .ex .d small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:13px;color:var(--mut);margin-top:3px;white-space:nowrap}
 .ex .d.none{font-size:16px;color:var(--mut)}
@@ -124,6 +124,22 @@ details.add>summary{color:var(--ink);font-size:15px}
 .secthead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .secthead h2{margin:0}
 .secthead .seg{margin:0}
+.nav{position:sticky;top:0;z-index:5;background:var(--deep);border-bottom:1px solid var(--line);padding-block:10px}
+.navrow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.navrow button{flex:none;background:transparent;border-color:transparent;color:var(--mut);min-height:40px;padding:0 16px}
+.navrow button:hover{color:var(--ink);background:var(--card)}
+.navrow button[aria-selected=true]{background:var(--acc);color:#0d1f47;border-color:var(--acc)}
+header.band{background:var(--deep);padding-bottom:20px}
+header .top{border:0}
+.pane{min-height:60vh}
+.narrow{max-width:820px}
+.dueSoon .hw li{grid-template-columns:auto minmax(0,1fr) auto}
+.seg button{border-radius:999px}
+.hw input[type=checkbox]{accent-color:var(--ma)}
+.ex.next{box-shadow:inset 0 0 0 2px var(--c)}
+.banner{background:var(--card2);border-color:var(--line);border-radius:14px;color:var(--ink)}
+.week{border-bottom-color:var(--mut)}
+.day i{border-top-color:var(--card)}
 @media(prefers-reduced-motion:no-preference){.day i{transition:height .4s ease}}
 </style>
 </head>
@@ -138,16 +154,25 @@ details.add>summary{color:var(--ink);font-size:15px}
   <div class="kpis">
     <div class="kpi"><div class="big" id="kWeek">0h</div><small id="kWeekSub">this week</small></div>
     <div class="kpi"><div class="big" id="kHw">0</div><small>homework to do</small></div>
-    <div class="kpi"><div class="big" id="kExam">–</div><small id="kExamSub">add exam dates below</small></div>
+    <div class="kpi"><div class="big" id="kExam">–</div><small id="kExamSub">add dates in Exams</small></div>
   </div>
 </div></header>
 
-<main>
-<section class="band" style="padding-top:8px;padding-bottom:0"><div class="wrap">
-  <div id="sampleBanner" class="banner" hidden><span>Example entries. They disappear when you add your own.</span><button class="ghost x" id="clearSample" type="button">Clear examples</button></div>
-</div></section>
+<nav class="nav" style="padding-inline:max(4vw,16px)"><div class="wrap navrow" role="tablist" aria-label="Sections">
+  <button type="button" role="tab" data-go="overview">Overview</button>
+  <button type="button" role="tab" data-go="homework">Homework</button>
+  <button type="button" role="tab" data-go="exams">Exams</button>
+  <button type="button" role="tab" data-go="topics">Topics</button>
+  <button type="button" role="tab" data-go="history">History</button>
+  <button type="button" role="tab" data-go="more">Import and backup</button>
+</div></nav>
 
-<section class="band"><div class="wrap grid">
+<main>
+<div class="band" style="padding-bottom:0" id="bannerWrap"><div class="wrap">
+  <div id="sampleBanner" class="banner" hidden><span>Example entries. They disappear when you add your own.</span><button class="ghost x" id="clearSample" type="button">Clear examples</button></div>
+</div></div>
+
+<section class="band pane" id="p-overview" role="tabpanel"><div class="wrap grid">
   <div>
     <h2 id="weekTitle">This week</h2>
     <div class="panel">
@@ -155,7 +180,7 @@ details.add>summary{color:var(--ink);font-size:15px}
       <div class="daylab" id="daylab"></div>
       <div class="legend" id="legend"></div>
     </div>
-    <form id="fSess" style="margin-top:16px">
+    <form id="fSess" class="panel" style="margin-top:16px">
       <label>Subject<select id="sSubj"></select></label>
       <label class="w2">Topic<select id="sTopic"></select></label>
       <label style="flex:0 1 100px">Minutes<input id="sMins" type="number" min="5" max="600" step="5" value="45" required></label>
@@ -170,48 +195,57 @@ details.add>summary{color:var(--ink);font-size:15px}
     </form>
   </div>
   <aside>
-    <div class="secthead"><h2>Homework</h2>
-    <div class="seg" role="group" aria-label="Show">
-      <button type="button" data-f="todo" aria-pressed="true">To do</button>
-      <button type="button" data-f="done" aria-pressed="false">Done</button>
-    </div></div>
-    <ul class="hw" id="hwList"></ul>
-    <details class="add" id="hwAdd"><summary>Add homework</summary>
-    <form id="fHw">
-      <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration worksheet"></label>
-      <label>Subject<select id="hSubj"></select></label>
-      <label>Due<input id="hDue" type="date" required></label>
-      <button type="submit">Add</button>
-    </form>
-    </details>
+    <h2>Due soon</h2>
+    <div class="panel dueSoon"><ul class="hw" id="dueSoon"></ul>
+    <div class="row" style="margin-top:14px"><button type="button" class="ghost" data-go="homework">All homework</button></div></div>
+    <h2 style="margin-top:24px">Next exam</h2>
+    <div id="nextExam"></div>
   </aside>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band pane" id="p-homework" role="tabpanel" hidden><div class="wrap narrow">
+  <div class="secthead"><h2>Homework</h2>
+  <div class="seg" role="group" aria-label="Show">
+    <button type="button" data-f="todo" aria-pressed="true">To do</button>
+    <button type="button" data-f="done" aria-pressed="false">Done</button>
+  </div></div>
+  <form id="fHw" class="panel" style="margin-bottom:16px">
+    <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration worksheet"></label>
+    <label>Subject<select id="hSubj"></select></label>
+    <label>Due<input id="hDue" type="date" required></label>
+    <button type="submit">Add</button>
+  </form>
+  <ul class="hw" id="hwList"></ul>
+  <p class="note">Set in Satchel One? Bring it across from <button type="button" class="ghost x" data-go="more">Import and backup</button></p>
+</div></section>
+
+<section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap">
   <div class="secthead"><h2 id="exTitle">Exams, summer 2028</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
   <ol class="exams" id="exList"></ol>
   <p class="note" id="exNote"></p>
 </div></section>
 
-<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+<section class="band pane" id="p-topics" role="tabpanel" hidden><div class="wrap">
   <div class="secthead"><h2>Topics</h2><div class="seg" role="group" aria-label="Subject" id="tTabs"></div></div>
   <div id="subjects"></div>
   <p class="note">Tap a topic to rate it red, amber or green. Tap again to cycle back to not started.</p>
 </div></section>
 
-<section class="band"><div class="wrap">
-  <details class="more"><summary>History and past paper scores</summary><div class="cols">
-    <div>
-      <h3 style="margin-bottom:8px">Recent sessions</h3>
-      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
-    </div>
-    <div>
-      <h3 style="margin-bottom:8px">Past paper scores</h3>
-      <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th class="n">Score</th><th class="n">%</th></tr></thead><tbody id="ppRows"></tbody></table></div>
-      <p class="note">Grade boundaries change every year. Compare with the board's published boundaries.</p>
-    </div>
-  </div></details>
-  <details class="more"><summary>Import homework from Satchel One</summary><div>
+<section class="band pane" id="p-history" role="tabpanel" hidden><div class="wrap cols">
+  <div>
+    <h2>Recent sessions</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Topic</th><th>Type</th><th class="n">Mins</th><th></th></tr></thead><tbody id="sessRows"></tbody></table></div>
+  </div>
+  <div>
+    <h2>Past paper scores</h2>
+    <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Subject</th><th>Paper</th><th class="n">Score</th><th class="n">%</th></tr></thead><tbody id="ppRows"></tbody></table></div>
+    <p class="note">Add marks such as 62/100 under "Date, type and marks" when you log a past paper. Grade boundaries change every year, so compare with the board's published boundaries.</p>
+  </div>
+</div></section>
+
+<section class="band pane" id="p-more" role="tabpanel" hidden><div class="wrap cols">
+  <div>
+    <h2>Import from Satchel One</h2>
     <p class="note" style="margin-top:0">Satchel One can't be linked directly. Copy your homework list there and paste it below, one task per line, or choose a calendar (.ics) file.</p>
     <textarea id="impText" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;Geography – Coastal case study notes – due tomorrow"></textarea>
     <div class="row" style="margin-top:10px">
@@ -219,16 +253,17 @@ details.add>summary{color:var(--ink);font-size:15px}
       <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>
     </div>
     <div id="impPrev"></div>
-  </div></details>
-  <details class="more"><summary>Settings and backup</summary><div>
+  </div>
+  <div>
+    <h2>Settings and backup</h2>
     <div class="row">
       <label style="flex:0 1 220px">Weekly target (hours)<input type="number" id="setTarget" min="1" max="80" step="1"></label>
-      <button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore from box</button>
     </div>
+    <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="bkCopy">Copy backup</button><button type="button" class="ghost" id="bkLoad">Restore from box</button></div>
     <textarea id="bkText" style="margin-top:10px" placeholder="Paste a backup here to restore it"></textarea>
-  </div></details>
-  <p class="status" id="status" style="margin-top:16px">Saved in this browser.</p>
+  </div>
 </div></section>
+<div class="band" style="padding-top:0"><div class="wrap"><p class="status" id="status">Saved in this browser.</p></div></div>
 </main>
 
 <script>
@@ -405,7 +440,7 @@ function renderExams(){
   $('exNote').textContent=set<9?`${9-set} of 9 papers still need a date. The June 2028 timetable comes from JCQ and the exam boards; copy the dates from your school's exam timetable.`:'';
   if(nx){const n=dayDiff(nx.d);$('kExam').textContent=n+' day'+(n===1?'':'s');$('kExamSub').textContent=`to ${SUBJ[nx.k].name} ${nx.p.split(':')[0]}`}
   else if(set&&L.every(e=>!e.d||dayDiff(e.d)<0)){$('kExam').textContent='Done';$('kExamSub').textContent='all exams finished'}
-  else{$('kExam').textContent='–';$('kExamSub').textContent='add exam dates below'}
+  else{$('kExam').textContent='–';$('kExamSub').textContent='add dates in Exams'}
 }
 
 function renderTables(){
@@ -420,7 +455,22 @@ function renderTop(){
   if(document.activeElement!==$('setTarget'))$('setTarget').value=S.prefs.target||12;
   $('sampleBanner').hidden=!showSample();
 }
-function render(){renderTop();renderWeek();renderHw();renderExams();renderTopics();renderTables();topicOpts()}
+function renderDue(){
+  const L=HW().filter(h=>!h.done).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4);
+  $('dueSoon').innerHTML=L.length?L.map(h=>{const n=dayDiff(h.due),cls=n<0?'late':n<=2?'soon':'';const when=n===0?'Today':n===1?'Tomorrow':n<0?`${-n}d late`:fmtDay(h.due);
+    return `<li data-id="${esc(h.id)}"><input type="checkbox" aria-label="Done"><span class="t">${esc(h.title)}</span><span class="due ${cls}">${when}</span><span class="m"><span class="sw" style="--c:var(--${esc(h.subj)})"></span>${esc(SUBJ[h.subj]?.name||'')}</span></li>`}).join(''):'<li class="empty" style="display:block">All done. Nice.</li>';
+  const nx=examList().find(e=>e.d&&dayDiff(e.d)>=0);
+  $('nextExam').innerHTML=nx?`<ol class="exams" style="grid-template-columns:1fr"><li class="ex next" style="--c:var(--${nx.k})"><div class="d">${parseISO(nx.d).getDate()}<small>${parseISO(nx.d).toLocaleDateString('en-GB',{month:'short'})}</small></div><div class="p">${SUBJ[nx.k].name} ${esc(nx.p)}</div><div class="s">${nx.s?nx.s+' · ':''}${nx.len} · <b>${dayDiff(nx.d)} days</b></div></li></ol>`:'<div class="panel"><p class="note" style="margin:0 0 12px">No exam dates yet.</p><button type="button" class="ghost" data-go="exams">Add exam dates</button></div>';
+}
+function render(){renderTop();renderWeek();renderHw();renderDue();renderExams();renderTopics();renderTables();topicOpts()}
+const TABS=['overview','homework','exams','topics','history','more'];
+function showTab(t){if(!TABS.includes(t))t='overview';
+  TABS.forEach(x=>{$('p-'+x).hidden=x!==t});
+  document.querySelectorAll('.navrow [data-go]').forEach(b=>b.setAttribute('aria-selected',b.dataset.go===t));
+  $('bannerWrap').hidden=!['overview','homework','history'].includes(t)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const t=b.dataset.go;showTab(t);try{history.replaceState(null,'','#'+t)}catch(_){location.hash=t}window.scrollTo({top:0})});
+window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+$('dueSoon').addEventListener('change',e=>{const li=e.target.closest('li');const h=li&&HW().find(x=>x.id===li.dataset.id);if(!h)return;h.done=true;if(!h.sample)put('h-'+h.id,h);render()});
 
 /* ---------- actions ---------- */
 const dropSample=()=>{SAMPLE=null};
@@ -492,6 +542,7 @@ $('impPrev').addEventListener('click',e=>{if(e.target.id!=='impAdd')return;dropS
 /* ---------- boot ---------- */
 selOpts($('sSubj'),'ma');selOpts($('hSubj'),'ma');
 $('sDate').value=iso(today());$('hDue').value=iso(addDays(today(),7));
+showTab(location.hash.slice(1));
 render();
 connect().catch(()=>{});
 }
