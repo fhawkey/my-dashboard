@@ -124,8 +124,8 @@ details[open]>summary::before{content:'−'}
 .exedit{list-style:none;margin:0;padding:0;display:grid;gap:22px}
 .exg h4{display:flex;align-items:center;margin:0 0 4px}
 .exe{display:grid;grid-template-columns:minmax(0,1fr) 11em 6.5em;gap:8px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
-.exe>span{font-weight:600}
-@media(max-width:560px){.exe{grid-template-columns:minmax(0,1fr) 6.5em}.exe>span{grid-column:1/-1}}
+.exe .lab{font-weight:600}
+@media(max-width:560px){.exe{grid-template-columns:minmax(0,1fr) 6.5em}.exe .lab{grid-column:1/-1}}
 /* subjects */
 .subbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:18px 20px;margin-bottom:24px}
 .subbar p{margin:0;font-size:15px;color:var(--mut)}
@@ -200,3 +200,96 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mut)}.week{height:180px;gap:4px}.daylab{gap:4px}}
 @media(prefers-reduced-motion:no-preference){.day i{transition:height .4s ease}.prog i{transition:width .3s}}
+
+/* ===== controls ===== */
+/* sliding highlight behind the selected tab */
+.navrow{position:relative}
+.navind{position:absolute;left:0;top:0;height:40px;border-radius:999px;background:var(--acc);opacity:0;pointer-events:none;z-index:0}
+.navrow button{position:relative;z-index:1;transition:color .25s}
+.navrow button[aria-selected=true],.navrow button[aria-selected=true]:hover{background:transparent;color:#0d1f47}
+/* progress rings */
+.ring{width:56px;height:56px;transform:rotate(-90deg);flex:none}
+.ring circle{fill:none;stroke-width:5}
+.ring .trk{stroke:var(--line)}
+.ring .val{stroke:var(--ma);stroke-linecap:round;stroke-dasharray:100px;stroke-dashoffset:calc((100 - var(--p)) * 1px)}
+.ring.met .val{stroke:var(--grn)}
+.kring{display:flex;align-items:center;gap:12px}
+#kRingSvg{display:flex}
+.ringstat{display:flex;align-items:center;gap:14px}
+.ringstat .ring{width:64px;height:64px}
+.meter .mfill{display:flex;width:100%;height:100%}
+/* sliders */
+.slide{margin-bottom:24px}
+.sl-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.sl-head label{display:block;flex:none;font-size:15px;font-weight:500;color:var(--ink)}
+.sl-head output{font:800 22px/1 Archivo,Inter,sans-serif;font-stretch:112%;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;min-height:0;margin:0;padding:0;background:transparent;border:0;border-radius:0;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:999px;background:linear-gradient(to right,var(--acc) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:#fff;border:5px solid var(--card2);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:10px;border-radius:999px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:999px;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:5px solid var(--card2);box-shadow:0 2px 10px rgba(0,0,0,.35)}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--ma)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px var(--ma)}
+/* tick labels sit under the thumb's centre at each stop */
+.ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+.ticks>*{width:28px;text-align:center;flex:none}
+.ticks.snap button{min-height:32px;padding:0;background:transparent;border-color:transparent;color:var(--mut);font-size:13px;font-weight:600}
+.ticks.snap button.on{color:var(--ink)}
+/* exam date picker with a placeholder, and an AM/PM toggle */
+.dpick{position:relative;display:block}
+.dpick input{display:block;-webkit-appearance:none;appearance:none;min-height:44px;cursor:pointer}
+.dpick input::-webkit-date-and-time-value{text-align:left}
+.dpick.empty::before{content:attr(data-ph);position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none}
+.dpick.empty:focus-within::before{display:none}
+.dpick.empty input:not(:focus),.dpick.empty input:not(:focus)::-webkit-datetime-edit{color:transparent}
+.ampm{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--deep)}
+.ampm button{flex:1;min-height:36px;padding:0 8px;background:transparent;border:0;color:var(--mut);font-size:14px}
+.ampm button[aria-pressed=true]{background:var(--acc);color:#0d1f47}
+/* homework tick boxes */
+.hw input[type=checkbox],.hwl input[type=checkbox]{-webkit-appearance:none;appearance:none;display:grid;place-items:center;width:24px;height:24px;margin:0;padding:0;border:2px solid var(--mut);border-radius:8px;background:transparent;cursor:pointer}
+.hw input[type=checkbox]::after,.hwl input[type=checkbox]::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid #0d1f47;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) scale(0)}
+.hw input:checked,.hwl input:checked{background:var(--grn);border-color:var(--grn)}
+.hw input:checked::after,.hwl input:checked::after{transform:rotate(45deg) scale(1)}
+.ticked .t{text-decoration:line-through;color:var(--mut)}
+/* flashcard: two faces that turn over */
+.flip{perspective:1600px}
+.fcard{display:grid;transform-style:preserve-3d}
+.face{grid-area:1/1;align-self:start;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.flip.flipped .fcard{transform:rotateY(180deg)}
+.qback{color:var(--mut);font-size:15px;margin:0 0 14px}
+.confetti{position:fixed;width:0;height:0;pointer-events:none;z-index:50}
+.confetti i{position:absolute;left:0;top:0;width:7px;height:7px;border-radius:2px}
+
+/* ===== motion: only when the device hasn't asked for less ===== */
+@media(prefers-reduced-motion:no-preference){
+  .navind{transition:transform .4s cubic-bezier(.3,.8,.25,1),width .4s cubic-bezier(.3,.8,.25,1),opacity .2s}
+  .navind.still{transition:none}
+  .ring .val{transition:stroke-dashoffset 1s cubic-bezier(.3,.8,.25,1),stroke .3s}
+  .pane.enter{animation:paneIn .3s ease both}
+  .pane.enter .ring .val{animation:ringIn 1.1s cubic-bezier(.3,.8,.25,1) both}
+  .pane.enter .meter .mfill{animation:wipe .9s cubic-bezier(.3,.8,.25,1) both}
+  .pane.enter .mini i{animation:growX .9s cubic-bezier(.3,.8,.25,1) both;transform-origin:left}
+  .pane.enter .day{animation:growY .7s cubic-bezier(.3,.8,.25,1) both;transform-origin:bottom}
+  .pane.enter .day:nth-child(2){animation-delay:.04s}.pane.enter .day:nth-child(3){animation-delay:.08s}.pane.enter .day:nth-child(4){animation-delay:.12s}
+  .pane.enter .day:nth-child(5){animation-delay:.16s}.pane.enter .day:nth-child(6){animation-delay:.2s}.pane.enter .day:nth-child(7){animation-delay:.24s}
+  .fcard{transition:transform .6s cubic-bezier(.3,.7,.2,1),height .35s ease}
+  .flip.snap .fcard{transition:none}
+  input[type=range]::-webkit-slider-thumb{transition:transform .15s}
+  input[type=range]:active::-webkit-slider-thumb{transform:scale(1.15)}
+  .ampm button{transition:background .2s,color .2s}
+  .hw input[type=checkbox],.hwl input[type=checkbox]{transition:background .2s,border-color .2s}
+  .hw input[type=checkbox]::after,.hwl input[type=checkbox]::after{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+  .ticked input{animation:pop .35s ease}
+  .ticked{animation:rowOut .3s ease .25s both}
+  .ticked .t{transition:color .2s}
+}
+@keyframes paneIn{from{opacity:0;transform:translateY(6px)}}
+@keyframes ringIn{from{stroke-dashoffset:100px}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes growX{from{transform:scaleX(0)}}
+@keyframes growY{from{transform:scaleY(0)}}
+@keyframes pop{50%{transform:scale(1.25)}}
+@keyframes rowOut{to{opacity:0;transform:translateX(14px)}}

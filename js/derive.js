@@ -14,3 +14,5 @@ export function examList() {
     .sort((a, b) => (a.d || '9999').localeCompare(b.d || '9999') || (a.s === 'PM') - (b.s === 'PM'));
 }
 export const nextExam = () => examList().find(e => e.d && dayDiff(e.d) >= 0);
+/* weekly target in hours; 0 means no target */
+export const weekTarget = () => { const t = S.prefs.target; return t === 0 || t === '0' ? 0 : (+t || 12); };

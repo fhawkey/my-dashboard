@@ -18,13 +18,14 @@
     <p id="today">Maths · Physics · Geography</p>
   </div>
   <div class="kpis">
-    <div class="kpi"><div class="big" id="kWeek">0h</div><small id="kWeekSub">last 7 days</small></div>
-    <div class="kpi"><div class="big" id="kHw">0</div><small>homework to do</small></div>
-    <div class="kpi"><div class="big" id="kExam">–</div><small id="kExamSub">add dates in Exams</small></div>
+    <div class="kpi kring" id="kRing" role="img" aria-label="Hours revised in the last 7 days"><span id="kRingSvg"></span><div><div class="big" id="kWeek" data-count="kWeek">0h</div><small id="kWeekSub">last 7 days</small></div></div>
+    <div class="kpi"><div class="big" id="kHw" data-count="kHw">0</div><small>homework to do</small></div>
+    <div class="kpi"><div class="big" id="kExam" data-count="kExam">–</div><small id="kExamSub">add dates in Exams</small></div>
   </div>
 </div></header>
 
 <nav class="nav"><div class="wrap navrow" role="tablist" aria-label="Sections">
+  <span class="navind" aria-hidden="true"></span>
   <button type="button" role="tab" data-go="today">Today</button>
   <button type="button" role="tab" data-go="subjects">Subjects</button>
   <button type="button" role="tab" data-go="homework">Homework</button>
@@ -79,20 +80,26 @@
 <section class="band pane" id="p-study" role="tabpanel" hidden><div class="wrap">
   <div id="lSess" class="study">
     <div class="sbar"><button type="button" class="ghost x" id="sEnd">End session</button><div class="prog"><i id="sProg"></i></div><span class="note" id="sLeft" style="margin:0;white-space:nowrap"></span></div>
-    <div class="qcard">
-      <div class="chip" id="sChip"></div>
-      <p class="q" id="sQ"></p>
-      <div id="sType"><label>Your answer, from memory<textarea id="sIn" rows="3" placeholder="Type what you remember, then press Enter"></textarea></label></div>
-      <button type="button" id="sReveal" style="margin-top:12px">Show answer</button>
-      <div id="sAns" class="ans" hidden>
-        <p class="yours" id="sYours"></p>
-        <p class="a" id="sA"></p>
-        <p class="note" style="margin:16px 0 8px">How well did you know it?</p>
-        <div class="rate">
-          <button type="button" class="r1" id="r1" data-g="1">Forgot<small></small></button>
-          <button type="button" class="r2" id="r2" data-g="2">Hard<small></small></button>
-          <button type="button" class="r3" id="r3" data-g="3">Got it<small></small></button>
-          <button type="button" class="r4" id="r4" data-g="4">Easy<small></small></button>
+    <div class="flip" id="sFlip">
+      <div class="fcard" id="sCard">
+        <div class="qcard face front" id="sFront">
+          <div class="chip" id="sChip"></div>
+          <p class="q" id="sQ"></p>
+          <div id="sType"><label>Your answer, from memory<textarea id="sIn" rows="3" placeholder="Type what you remember, then press Enter"></textarea></label></div>
+          <button type="button" id="sReveal" style="margin-top:12px">Show answer</button>
+        </div>
+        <div class="qcard face back" id="sAns" inert>
+          <div class="chip" id="sChip2"></div>
+          <p class="qback" id="sQ2"></p>
+          <p class="yours" id="sYours"></p>
+          <p class="a" id="sA"></p>
+          <p class="note" style="margin:16px 0 8px">How well did you know it?</p>
+          <div class="rate">
+            <button type="button" class="r1" id="r1" data-g="1">Forgot<small></small></button>
+            <button type="button" class="r2" id="r2" data-g="2">Hard<small></small></button>
+            <button type="button" class="r3" id="r3" data-g="3">Got it<small></small></button>
+            <button type="button" class="r4" id="r4" data-g="4">Easy<small></small></button>
+          </div>
         </div>
       </div>
     </div>
@@ -168,9 +175,15 @@
 <section class="band pane" id="p-prefs" role="tabpanel" hidden><div class="wrap narrow">
   <h2>Settings</h2>
   <div class="panel">
-    <div class="row">
-      <label>Weekly revision target (hours)<input type="number" id="setTarget" min="1" max="80" step="1"></label>
-      <label>New flashcards per day<select id="newPer"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option><option>50</option></select></label>
+    <div class="slide">
+      <div class="sl-head"><label for="setTarget">Weekly revision target</label><output id="tgOut" for="setTarget">12h</output></div>
+      <input type="range" id="setTarget" min="0" max="30" step="1" value="12">
+      <div class="ticks" aria-hidden="true"><span>0h</span><span>10h</span><span>20h</span><span>30h</span></div>
+    </div>
+    <div class="slide">
+      <div class="sl-head"><label for="newPer">New flashcards per day</label><output id="npOut" for="newPer">15</output></div>
+      <input type="range" id="newPer" min="0" max="4" step="1" value="2">
+      <div class="ticks snap"><button type="button" data-np="0" tabindex="-1">5</button><button type="button" data-np="1" tabindex="-1">10</button><button type="button" data-np="2" tabindex="-1">15</button><button type="button" data-np="3" tabindex="-1">20</button><button type="button" data-np="4" tabindex="-1">30</button></div>
     </div>
     <p class="note">Exam dates are set in Exams. Your Physics and Geography options are set on each topic in Subjects.</p>
   </div>

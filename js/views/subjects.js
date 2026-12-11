@@ -6,7 +6,7 @@ import { deck, learned, isDue, isNew, queueSize } from '../srs.js';
 import { startSession } from './study.js';
 
 let lSubj = 'ma', lTopic = 'ma-proof', blurt = null;
-const meter = c => [3, 2, 1].map(r => `<i style="width:${c[r] / c.reduce((a, b) => a + b, 0) * 100}%;background:var(--${['', 'red', 'amb', 'grn'][r]})"></i>`).join('');
+const meter = c => '<span class="mfill">' + [3, 2, 1].map(r => `<i style="width:${c[r] / c.reduce((a, b) => a + b, 0) * 100}%;background:var(--${['', 'red', 'amb', 'grn'][r]})"></i>`).join('') + '</span>';
 export const confCounts = ids => { const c = [0, 0, 0, 0]; ids.forEach(id => c[S.conf[id] || 0]++); return c; };
 export { meter };
 

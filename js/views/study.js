@@ -5,6 +5,7 @@ import { S, putSrs, putStats, refresh, label, topicLabel } from '../store.js';
 import { buildQueue, schedule, isNew, dayStat, ivl } from '../srs.js';
 import { go, setGuard, setNavFor } from '../router.js';
 import { openTopic } from './subjects.js';
+import { confetti, reduced } from '../motion.js';
 import { logSession } from './today.js';
 
 let ss = null, lastSum = null;
@@ -16,24 +17,35 @@ export function startSession(sc, from) {
   ss = {q, total:q.length, seen:new Set, ok:0, n:0, again:{}, topics:{}, start:Date.now(), rev:false, typed:''};
   lastSum = {from:from || 'today'}; view('sess'); go('study'); renderCard();
 }
+/* the card's height follows whichever face is showing */
+const fitCard = () => { const f = $(ss?.rev ? 'sAns' : 'sFront'); $('sCard').style.height = f.offsetHeight + 'px'; };
 function renderCard() {
-  const c = ss.q[0];
+  const c = ss.q[0], flip = $('sFlip');
   $('sProg').style.width = (ss.total - new Set(ss.q.map(x => x.id)).size) / ss.total * 100 + '%';
   $('sLeft').textContent = ss.q.length + ' left';
-  $('sChip').innerHTML = `<span class="sw" style="--c:var(--${c.k})"></span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? '&nbsp;· <b>new</b>' : ''}`;
-  $('sQ').textContent = c.q;
-  $('sType').hidden = ss.rev; $('sReveal').hidden = ss.rev; $('sAns').hidden = !ss.rev;
-  if (!ss.rev) { $('sIn').value = ss.typed; setTimeout(() => $('sIn').focus({preventScroll:true}), 0); }
-  else {
+  $('sChip').innerHTML = $('sChip2').innerHTML = `<span class="sw" style="--c:var(--${c.k})"></span><span>${SUBJ[c.k].name} · ${esc(topicLabel(c.topic))}${isNew(c) ? ' · <b>new</b>' : ''}</span>`;
+  $('sQ').textContent = $('sQ2').textContent = c.q;
+  $('sFront').inert = ss.rev; $('sAns').inert = !ss.rev;
+  if (!ss.rev) {
+    if (flip.classList.contains('flipped')) {
+      /* next card: turn back over instantly (so the new answer never shows) and slide the new card in */
+      flip.classList.add('snap'); flip.classList.remove('flipped'); void flip.offsetWidth; flip.classList.remove('snap');
+      if (!reduced()) $('sCard').animate([{opacity:0, transform:'translateX(28px)'}, {opacity:1, transform:'none'}], {duration:280, easing:'cubic-bezier(.2,.7,.3,1)'});
+    }
+    $('sIn').value = ss.typed; setTimeout(() => $('sIn').focus({preventScroll:true}), 0);
+  } else {
     $('sYours').hidden = !ss.typed.trim(); $('sYours').textContent = 'You wrote: ' + ss.typed; $('sA').textContent = c.a;
     [1, 2, 3, 4].forEach(g => { $('r' + g).querySelector('small').textContent = ivl(schedule(c, g).i); });
+    flip.classList.add('flipped');
     $('r3').focus({preventScroll:true});
   }
+  fitCard();
 }
 function reveal() { if (!ss || ss.rev) return; ss.typed = $('sIn').value; ss.rev = true; renderCard(); }
 function rate(g) {
   if (!ss || !ss.rev) return;
   const c = ss.q.shift(), wasNew = isNew(c);
+  if (g >= 3) confetti($('r' + g), g === 4 ? 18 : 12);
   S.srs = {...S.srs, [c.id]:schedule(c, g)};
   const d = T0(), st = {...dayStat(d)}; st.n++; if (g >= 3) st.ok++; if (wasNew) st.nw++;
   S.stats = {days:{...S.stats.days, [d]:st}}; putSrs(); putStats();
@@ -60,6 +72,7 @@ export function initStudy() {
   setGuard(t => { if (t === 'study' && !ss && $('lDone').hidden) return 'today'; if (t !== 'study') ss = null; return t; });
   setNavFor(t => t === 'study' ? (lastSum?.from === 'subjects' ? 'subjects' : 'today') : t);
   $('sReveal').addEventListener('click', reveal);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (ss) fitCard(); }); ro.observe($('sFront')); ro.observe($('sAns')); }
   $('sIn').addEventListener('input', e => { if (ss) ss.typed = e.target.value; });
   $('sIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); reveal(); } });
   document.querySelector('.rate').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) rate(+b.dataset.g); });

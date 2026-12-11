@@ -10,9 +10,9 @@ const parts = e => { const [a, b] = e.p.split(': '); return {name:`${SUBJ[e.k].n
 function editor(L) {
   return KEYS.map(k => `<li class="exg"><h4><span class="sw" style="--c:var(--${k})"></span>${SUBJ[k].name}</h4>` + L.filter(e => e.k === k).map(e => {
     const n = parts(e);
-    return `<div class="exe"><span>${esc(n.paper)}${n.sub ? `<small>${esc(n.sub)}</small>` : ''}</span>
-      <input type="date" data-exd="${e.id}" value="${esc(e.d || '')}" min="2027-09-01" max="2028-07-31" aria-label="${esc(n.name)} date">
-      <select data-exs="${e.id}" aria-label="${esc(n.name)} session"><option value="">AM/PM</option><option ${e.s === 'AM' ? 'selected' : ''}>AM</option><option ${e.s === 'PM' ? 'selected' : ''}>PM</option></select></div>`;
+    return `<div class="exe"><span class="lab">${esc(n.paper)}${n.sub ? `<small>${esc(n.sub)}</small>` : ''}</span>
+      <span class="dpick ${e.d ? '' : 'empty'}" data-ph="Pick a date"><input type="date" data-exd="${e.id}" value="${esc(e.d || '')}" min="2027-09-01" max="2028-07-31" aria-label="${esc(n.name)} date"></span>
+      <span class="ampm" role="group" aria-label="${esc(n.name)} session">${['AM', 'PM'].map(v => `<button type="button" data-exs="${e.id}" data-v="${v}" aria-pressed="${e.s === v}">${v}</button>`).join('')}</span></div>`;
   }).join('') + '</li>').join('');
 }
 
@@ -43,10 +43,18 @@ export function initExams() {
   const toggle = () => { const set = examList().filter(e => e.d).length; exEdit = !(exEdit ?? set === 0); renderExams(); };
   $('exEdit').addEventListener('click', toggle);
   $('exMissing').addEventListener('click', e => { if (e.target.id === 'exAdd') { exEdit = true; renderExams(); } });
-  $('exList').addEventListener('change', e => {
-    const id = e.target.dataset.exd || e.target.dataset.exs; if (!id) return; if (exEdit === null) exEdit = true;
-    const cur = {...(S.prefs.exams[id] || {})}; if (e.target.dataset.exd) cur.d = e.target.value; else cur.s = e.target.value;
+  const save = (id, k, v, focus) => {
+    if (exEdit === null) exEdit = true;
+    const cur = {...(S.prefs.exams[id] || {})}; cur[k] = v;
     S.prefs.exams = {...S.prefs.exams, [id]:cur}; putPrefs(); refresh();
-    document.querySelector(`[data-${e.target.dataset.exd ? 'exd' : 'exs'}="${id}"]`)?.focus();
+    document.querySelector(focus)?.focus();
+  };
+  $('exList').addEventListener('change', e => { const id = e.target.dataset.exd; if (id) save(id, 'd', e.target.value, `[data-exd="${id}"]`); });
+  $('exList').addEventListener('input', e => { const w = e.target.closest('.dpick'); if (w) w.classList.toggle('empty', !e.target.value); });
+  $('exList').addEventListener('click', e => {
+    const d = e.target.closest('[data-exd]'); if (d) { try { d.showPicker(); } catch (_) {} return; }
+    const b = e.target.closest('[data-exs]'); if (!b) return;
+    const id = b.dataset.exs, cur = S.prefs.exams[id]?.s;
+    save(id, 's', cur === b.dataset.v ? '' : b.dataset.v, `[data-exs="${id}"][data-v="${b.dataset.v}"]`);   // tap again to clear
   });
 }

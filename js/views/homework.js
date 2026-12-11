@@ -2,7 +2,7 @@
 import { $, esc, fmtDay, dayDiff, uid, iso, addDays, today } from '../util.js';
 import { SUBJ } from '../course.js';
 import { S, put, refresh } from '../store.js';
-import { selOpts } from './today.js';
+import { selOpts, tickDone } from './today.js';
 import { initImporter } from './importer.js';
 
 let filter = 'todo';
@@ -52,7 +52,7 @@ export function initHomework() {
     const h = {id:uid(), subj:$('hSubj').value, title:$('hTitle').value.trim(), due:$('hDue').value, done:false}; if (!h.title) return;
     S.hw.push(h); put('h-' + h.id, h); $('hTitle').value = ''; $('hTitle').focus(); refresh();
   });
-  $('hwList').addEventListener('change', e => { const li = e.target.closest('li'), h = li && S.hw.find(x => x.id === li.dataset.id); if (!h) return; h.done = e.target.checked; put('h-' + h.id, h); refresh(); });
+  $('hwList').addEventListener('change', e => { const li = e.target.closest('li'), h = li && S.hw.find(x => x.id === li.dataset.id); if (!h) return; h.done = e.target.checked; put('h-' + h.id, h); if (h.done) tickDone(li, e.target); else refresh(); });
   $('hwList').addEventListener('click', e => { if (!e.target.closest('[data-del]')) return; const id = e.target.closest('li').dataset.id; S.hw = S.hw.filter(x => x.id !== id); put('h-' + id, null); refresh(); });
   $('hwSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filter = b.dataset.f; $('hwSeg').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderHw(); });
   initImporter();
