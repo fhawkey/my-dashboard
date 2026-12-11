@@ -114,28 +114,34 @@
       <button type="button" data-f="todo" aria-pressed="true">To do</button>
       <button type="button" data-f="done" aria-pressed="false">Done</button>
     </div></div>
-  <form id="fHw" class="panel" style="margin-bottom:16px">
+  <div class="row hwtools">
+    <button type="button" id="hwAddBtn" aria-expanded="false" aria-controls="fHw">+ Add homework</button>
+    <button type="button" class="ghost" id="hwImpBtn" aria-expanded="false" aria-controls="impBox">Import from Satchel One</button>
+  </div>
+  <form id="fHw" class="panel drawer" hidden>
     <label class="w2">Task<input id="hTitle" required placeholder="e.g. Integration worksheet"></label>
     <label>Subject<select id="hSubj"></select></label>
     <label>Due<input id="hDue" type="date" required></label>
-    <button type="submit">Add</button>
+    <div class="row"><button type="submit">Add</button><button type="button" class="ghost" data-close="fHw">Close</button></div>
   </form>
-  <ul class="hw" id="hwList"></ul>
-  <details style="margin-top:20px"><summary>Import from Satchel One</summary>
-    <p class="note" style="margin-top:0">Satchel One can't be linked directly. Copy your homework list there and paste it below, one task per line, or choose a calendar (.ics) file.</p>
+  <div id="impBox" class="panel drawer" hidden>
+    <p class="note" style="margin:0 0 10px">Satchel One can't be linked directly. Copy your homework list there and paste it below, one task per line, or choose a calendar (.ics) file.</p>
     <textarea id="impText" placeholder="Maths – Integration worksheet – Due Fri 18 Dec&#10;Physics: SHM exam questions 15/12/2026&#10;Geography – Coastal case study notes – due tomorrow"></textarea>
     <div class="row" style="margin-top:10px">
       <button type="button" id="impParse">Preview</button>
       <label style="flex:0 1 auto">Calendar file<input type="file" id="impFile" accept=".ics,text/calendar"></label>
+      <button type="button" class="ghost" data-close="impBox">Close</button>
     </div>
     <div id="impPrev"></div>
-  </details>
+  </div>
+  <div id="hwList"></div>
 </div></section>
 
 <!-- EXAMS -->
-<section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap">
+<section class="band pane" id="p-exams" role="tabpanel" hidden><div class="wrap narrow">
   <div class="secthead"><h2>Exams, summer 2028</h2><button type="button" class="ghost x" id="exEdit">Edit dates</button></div>
-  <ol class="exams" id="exList"></ol>
+  <ol class="exl" id="exList"></ol>
+  <div id="exMissing"></div>
   <p class="note" id="exNote"></p>
 </div></section>
 

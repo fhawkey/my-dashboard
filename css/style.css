@@ -88,21 +88,44 @@ details[open]>summary::before{content:'−'}
 .hw input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ma)}
 .hw .t{font-weight:500}
 .hw .m{grid-column:2/4;font-size:13px;color:var(--mut);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* homework tab */
+.hwtools{margin-bottom:14px}
+.drawer{margin-bottom:18px}
+.grp{display:flex;align-items:center;gap:8px;margin:22px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.grp span{font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+.grp.late{color:var(--red)}
+#hwList>.grp:first-child{margin-top:6px}
+.hwl{list-style:none;margin:0;padding:0}
+.hwl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.hwl input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--ma)}
+.hwl .t{font-weight:500;min-width:0}
+.hwl .t small{display:flex;align-items:center;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
+.hwl li.done .t{text-decoration:line-through;color:var(--mut)}
+.hwl .del{min-height:36px;width:36px;padding:0;background:transparent;border-color:transparent;color:var(--mut);font-size:22px;font-weight:400;line-height:1}
+.hwl .del:hover{border-color:var(--line);color:var(--ink)}
 .due{white-space:nowrap;font-size:13px;font-weight:600}
 .due.late{color:var(--red)}.due.soon{color:var(--amb)}
 /* exams */
-.exams{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.ex{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:12px 14px;border-left:6px solid var(--c);background:var(--card);border-radius:14px}
-.ex .d{grid-row:span 2;text-align:center;min-width:3em;font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;font-size:28px;line-height:1}
-.ex .d small{display:block;font-family:Inter,sans-serif;font-weight:500;font-size:13px;color:var(--mut);margin-top:3px;white-space:nowrap}
-.ex .d.none{font-size:16px;color:var(--mut)}
-.ex .p{font-weight:600}
-.ex .s{font-size:13px;color:var(--mut)}
-.ex .s b{color:var(--ink);font-weight:600;white-space:nowrap}
-.ex .ed{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
-.ex .ed select{width:auto;min-width:5.5em;flex:none}
-.ex.past{opacity:.5}
-.ex.next{box-shadow:inset 0 0 0 2px var(--c)}
+/* exams: timeline of dated papers */
+.exl{list-style:none;margin:0;padding:0}
+.exl li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);position:relative}
+.exl li::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--c)}
+.exl .d{text-align:center;font:800 26px/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.exl .d small,.exl .p small,.exedit small{display:block;font:500 13px/1.35 Inter,sans-serif;color:var(--mut);margin-top:3px}
+.exl .p{font-weight:600}
+.exl .left{font-size:14px;font-weight:600;white-space:nowrap}
+.exl li.next{background:var(--card);border-radius:14px;border-bottom-color:transparent}
+.exl li.next .left{color:var(--c)}
+.exl li.past{opacity:.5}
+.missing{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-top:18px}
+.missing p{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--mut)}
+.missing p>span{display:inline-flex;align-items:center}
+/* exams: date editor */
+.exedit{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.exg h4{display:flex;align-items:center;margin:0 0 4px}
+.exe{display:grid;grid-template-columns:minmax(0,1fr) 11em 6.5em;gap:8px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.exe>span{font-weight:600}
+@media(max-width:560px){.exe{grid-template-columns:minmax(0,1fr) 6.5em}.exe>span{grid-column:1/-1}}
 /* subjects */
 .subbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:18px;padding:18px 20px;margin-bottom:24px}
 .subbar p{margin:0;font-size:15px;color:var(--mut)}
